@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>การเดินรถตามสมุดจดทางสะดวก 3 สถานี</title>
+<meta name="claude:search" content="ภาพเคลื่อนไหวการเดินรถทางเดี่ยว 3 สถานี บ้านโพ อยุธยา บ้านม้า ตามเวลาในสมุดจดทางสะดวกของสถานีอยุธยา ขบวนรถเคลื่อนตามเวลาจริงที่ลงไว้ ตอนเปลี่ยนสีเมื่อถามทางสะดวก ให้ทางสะดวก และมีขบวนรถอยู่ในตอน มีนาฬิกา ปุ่มเล่น หยุด ปรับความเร็ว รายการเหตุการณ์ และสมุดที่ค่อย ๆ กรอกตามเวลา หน้าตาเหมือนแผงควบคุมสีเขียวในห้องนายสถานี">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Sriracha&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ห้องนายสถานี ชัดเจน ใช้สอนได้
+   IDEA: แผงควบคุมสีเขียวในห้องนายสถานี ไฟในตอนติดตามสถานะทางสะดวก
+   PICTURE: แผงผังทาง 3 สถานี ขบวนรถเคลื่อนตามเวลาในสมุด นาฬิกาดิจิทัลสีแดง
+   COLOUR and TYPE: เขียวแผง ไฟแดง/เหลือง/เขียว หมึกน้ำเงินในสมุด; Sarabun + Chakra Petch (นาฬิกา) + Sriracha (ลายมือ)
+   LAYOUT: แผงเต็มกว้างด้านบน ปุ่มควบคุม แล้วเหตุการณ์คู่กับสมุด */
+:root{color-scheme:light;--bg:#e3e6e3;--paper:#fff;--ink:#1a1d1b;--mute:#5b625d;--rule:#bcc3be;--pen:#1d3f8f;--panel:#1e4a33;--panel2:#173b28;--up:#2f6fd6;--dn:#d23a35;--amber:#f2b632;--go:#36c46a;--occ:#e2453f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121513;--paper:#1d211e;--ink:#e6ebe7;--mute:#a1aaa4;--rule:#38403a;--pen:#8fb3ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121513;--paper:#1d211e;--ink:#e6ebe7;--mute:#a1aaa4;--rule:#38403a;--pen:#8fb3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip}
+h1{font:700 clamp(24px,4.6vw,36px)/1.12 Sarabun,sans-serif;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="background:#fff3c4;color:#000;padding:14px;margin:0;font:16px sans-serif">หน้านี้ต้องเปิดด้วยเบราว์เซอร์ เช่น Chrome หรือ Edge ถ้าเปิดจาก LINE หรือ Google Drive ให้เลือก “เปิดด้วยเบราว์เซอร์”</p></noscript>
+
+<style>
+.top{padding-top:20px;padding-bottom:12px}
+.top p{margin:6px 0 0;color:var(--mute);max-width:72ch}
+.panel{background:var(--panel);border:10px solid var(--panel2);border-radius:12px;color:#e8f3ec;position:relative}
+.panel svg{display:block;width:100%;height:auto}
+.clock{position:absolute;top:10px;right:14px;background:#111;color:#ff3b30;font:700 clamp(22px,4vw,34px)/1 "Chakra Petch",monospace;padding:6px 12px;border-radius:6px;letter-spacing:.04em;text-shadow:0 0 8px #ff3b3088}
+@media(max-width:760px){.panel{overflow-x:auto;border-width:6px}.panel svg{min-width:860px}.clock{position:sticky;left:8px;top:auto;display:inline-block;margin:8px}}
+.now{margin:10px 0 0;min-height:52px;background:var(--paper);border:1px solid var(--rule);border-left:6px solid var(--amber);border-radius:6px;padding:10px 14px;font-weight:600;font-size:17px}
+.now small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+</style>
+<div class="wrap top">
+  <h1>การเดินรถตามสมุดจดทางสะดวก สถานีอยุธยา</h1>
+  <p>สถานีที่ 1 บ้านโพ และสถานีที่ 2 อยุธยา เป็นประเภท ข ส่วนสถานีที่ 3 บ้านม้า เป็นประเภท ก ไม่มีทางหลีก ขบวนรถเคลื่อนตามเวลาที่ลงไว้ในสมุด ตอนระหว่างสถานีเปลี่ยนสีตามขั้นตอน เหลืองคือกำลังถามว่าทางสะดวกหรือ เขียวคือตอบว่าทางสะดวกแล้ว แดงคือขบวนรถอยู่ในตอน</p>
+</div>
+<div class="wrap">
+  <div class="panel"><svg id="map" viewBox="0 0 1200 330" role="img" aria-label="ผังทางเดี่ยว บ้านโพ อยุธยา บ้านม้า และตำแหน่งขบวนรถ"></svg><div class="clock" id="clock">07:10</div></div>
+  <div class="now" id="now" role="status" aria-live="polite">กดเล่นเพื่อเริ่ม</div>
+</div>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.ctl button,.ctl select{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer}
+.ctl button.main{background:var(--panel);border-color:var(--panel);color:#fff;min-width:110px;font-weight:700}
+.ctl input[type=range]{flex:1 1 260px;accent-color:var(--panel);min-height:44px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:0 0 6px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+</style>
+<div class="wrap">
+  <div class="ctl">
+    <button class="main" id="play">เล่น</button>
+    <button id="prev" aria-label="ย้อนไปเหตุการณ์ก่อนหน้า">◀ เหตุการณ์ก่อน</button>
+    <button id="next" aria-label="ไปเหตุการณ์ถัดไป">เหตุการณ์ถัดไป ▶</button>
+    <select id="speed" aria-label="ความเร็ว"><option value="0.5">ช้า (1 นาที = 2 วินาที)</option><option value="1" selected>ปกติ (1 นาที = 1 วินาที)</option><option value="2">เร็ว (1 นาที = ครึ่งวินาที)</option><option value="4">เร็วมาก</option></select>
+    <input type="range" id="scrub" step="0.05" aria-label="เลื่อนเวลา">
+  </div>
+  <div class="legend"><span><i style="background:var(--amber)"></i>ถามว่าทางสะดวกหรือ</span><span><i style="background:var(--go)"></i>ตอบว่าทางสะดวกแล้ว รอขบวนรถออก</span><span><i style="background:var(--occ)"></i>ขบวนรถอยู่ในตอน</span><span><i style="background:#5d7a68"></i>ทางปิด</span><span><i style="background:var(--up)"></i>ขบวนรถขึ้น</span><span><i style="background:var(--dn)"></i>ขบวนรถล่อง</span><span><i style="background:#36c46a;width:12px;height:12px;border-radius:50%"></i>สัญญาณออก เปิดเขียวเมื่อได้ทางสะดวก</span></div>
+</div>
+
+
+<style>
+.det{background:#fff;border:1px solid var(--rule);border-radius:6px;overflow-x:auto;margin-top:6px;scroll-behavior:auto}
+.det svg{display:block;height:440px;width:auto;max-width:none}.det.fit svg{width:100%;height:auto}
+.dethead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px}
+.dethead h2{font:700 19px Sarabun,sans-serif;margin:0}
+.dethead label{display:flex;gap:6px;align-items:center;min-height:44px;font-size:15px;color:var(--mute)}
+.dethead input{width:20px;height:20px;accent-color:var(--panel)}
+.jumps{display:flex;gap:6px;flex-wrap:wrap}
+.jumps button{min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer}
+</style>
+<div class="wrap">
+  <div class="dethead"><h2>ผัง 3 สถานี ตาม ขดร.</h2>
+    <label><input type="checkbox" id="follow" checked>เลื่อนตามเหตุการณ์</label>
+    <span class="jumps"><button id="zout" aria-label="ซูมออก">− ซูมออก</button><button id="zin" aria-label="ซูมเข้า">+ ซูมเข้า</button><button id="zfit">ดูทั้งเส้นทาง</button></span><span class="jumps"><button data-go="0">สถานีที่ 1</button><button data-go="1">สถานีที่ 2</button><button data-go="2">สถานีที่ 3</button></span></div>
+  <div class="det" id="det"><svg id="dmap" viewBox="0 20 5760 900" role="img" aria-label="ผัง 3 สถานี เสาสัญญาณ ตอน ย่าน ระยะปลอดภัย และขบวนรถ"><rect width="5760" height="1080" fill="#fff"/><g transform="translate(0,0)">
+<text x="960.0" y="120" text-anchor="middle" font-size="64" font-weight="700" fill="#000" font-family="Sarabun, Loma, Tahoma, sans-serif">สถานีที่ 1</text>
+<text x="960.0" y="172" text-anchor="middle" font-size="34" font-weight="400" fill="#444" font-family="Sarabun, Loma, Tahoma, sans-serif">ผังทางเดี่ยว แบบมีเสาสัญญาณ</text>
+
+
+
+
+<line x1="0" y1="600" x2="1920" y2="600" stroke="#000" stroke-width="8"/>
+<path d="M616,600 l44,-50 h600 l44,50" fill="none" stroke="#000" stroke-width="6"/>
+<rect x="830" y="620" width="260" height="36" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<path d="M912,656 v42 h96 v-42" fill="#fff" stroke="#000" stroke-width="3.5"/><rect x="924" y="664" width="72" height="26" fill="none" stroke="#000" stroke-width="3"/><path d="M924,664 l72,26 M996,664 l-72,26" stroke="#000" stroke-width="2.5"/>
+<line x1="100" y1="628" x2="100" y2="652" stroke="#000" stroke-width="4"/><line x1="100" y1="640" x2="240" y2="640" stroke="#000" stroke-width="3.5"/>
+<polygon points="191,640 191,692 208,676 225,692 225,640" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="208" y="732" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเตือน</text>
+<line x1="330" y1="628" x2="330" y2="652" stroke="#000" stroke-width="4"/><line x1="330" y1="640" x2="470" y2="640" stroke="#000" stroke-width="3.5"/>
+<line x1="428" y1="640" x2="428" y2="662" stroke="#000" stroke-width="3.5"/><line x1="448" y1="640" x2="448" y2="662" stroke="#000" stroke-width="3.5"/><circle cx="438" cy="682" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="438" y="743" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเข้าเขตใน</text>
+<line x1="1720" y1="628" x2="1720" y2="652" stroke="#000" stroke-width="4"/><line x1="1720" y1="640" x2="1860" y2="640" stroke="#000" stroke-width="3.5"/>
+<line x1="1818" y1="640" x2="1818" y2="662" stroke="#000" stroke-width="3.5"/><line x1="1838" y1="640" x2="1838" y2="662" stroke="#000" stroke-width="3.5"/><circle cx="1828" cy="682" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1828" y="743" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณออก</text>
+<line x1="1860" y1="548" x2="1860" y2="572" stroke="#000" stroke-width="4"/><line x1="1860" y1="560" x2="1720" y2="560" stroke="#000" stroke-width="3.5"/>
+<polygon points="1735,560 1735,508 1752,524 1769,508 1769,560" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1752" y="492" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเตือน</text>
+<line x1="1620" y1="548" x2="1620" y2="572" stroke="#000" stroke-width="4"/><line x1="1620" y1="560" x2="1480" y2="560" stroke="#000" stroke-width="3.5"/>
+<line x1="1502" y1="560" x2="1502" y2="538" stroke="#000" stroke-width="3.5"/><line x1="1522" y1="560" x2="1522" y2="538" stroke="#000" stroke-width="3.5"/><circle cx="1512" cy="518" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1512" y="481" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเข้าเขตใน</text>
+<line x1="200" y1="548" x2="200" y2="572" stroke="#000" stroke-width="4"/><line x1="200" y1="560" x2="60" y2="560" stroke="#000" stroke-width="3.5"/>
+<line x1="82" y1="560" x2="82" y2="538" stroke="#000" stroke-width="3.5"/><line x1="102" y1="560" x2="102" y2="538" stroke="#000" stroke-width="3.5"/><circle cx="92" cy="518" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="92" y="481" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณออก</text>
+<line x1="600" y1="616" x2="600" y2="640" stroke="#000" stroke-width="3.5"/>
+<clipPath id="p0c488"><polygon points="502,621.5 598,621.5 598,634.5 502,634.5 488,628"/></clipPath><g clip-path="url(#p0c488)"><rect x="488" y="621.5" width="10" height="13"/><rect x="508" y="621.5" width="10" height="13"/><rect x="528" y="621.5" width="10" height="13"/><rect x="548" y="621.5" width="10" height="13"/><rect x="568" y="621.5" width="10" height="13"/><rect x="588" y="621.5" width="10" height="13"/></g><polygon points="502,621.5 598,621.5 598,634.5 502,634.5 488,628" fill="none" stroke="#000" stroke-width="3"/>
+<text x="612" y="640" text-anchor="start" font-size="26" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">หลักเขตสับเปลี่ยน</text>
+<line x1="1360" y1="560" x2="1360" y2="584" stroke="#000" stroke-width="3.5"/>
+<clipPath id="p0c1362"><polygon points="1362,565.5 1458,565.5 1472,572 1458,578.5 1362,578.5"/></clipPath><g clip-path="url(#p0c1362)"><rect x="1362" y="565.5" width="10" height="13"/><rect x="1382" y="565.5" width="10" height="13"/><rect x="1402" y="565.5" width="10" height="13"/><rect x="1422" y="565.5" width="10" height="13"/><rect x="1442" y="565.5" width="10" height="13"/><rect x="1462" y="565.5" width="10" height="13"/></g><polygon points="1362,565.5 1458,565.5 1472,572 1458,578.5 1362,578.5" fill="none" stroke="#000" stroke-width="3"/>
+<text x="1430" y="642" text-anchor="middle" font-size="28" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">หลักเขตสับเปลี่ยน</text>
+<line x1="100" y1="235" x2="100" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="200" y1="235" x2="200" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="330" y1="235" x2="330" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="600" y1="235" x2="600" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1360" y1="235" x2="1360" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1620" y1="235" x2="1620" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1720" y1="235" x2="1720" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1860" y1="235" x2="1860" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="0" y1="255" x2="197" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M197,255 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="28.5" y="239" width="140" height="30" fill="#fff"/>
+<text x="98.5" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ล่อง)</text>
+<line x1="203" y1="255" x2="1357" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M203,255 l18,-7 v14 z" fill="#b0322e"/>
+<path d="M1357,255 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="674.0" y="239" width="212" height="30" fill="#fff"/>
+<text x="780.0" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ย่านสถานี (ล่อง)</text>
+<line x1="1363" y1="255" x2="1920" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M1363,255 l18,-7 v14 z" fill="#b0322e"/>
+<rect x="1571.5" y="239" width="140" height="30" fill="#fff"/>
+<text x="1641.5" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ล่อง)</text>
+<line x1="1363" y1="305" x2="1617" y2="305" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M1363,305 l18,-7 v14 z" fill="#b0322e"/>
+<path d="M1617,305 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="1372.0" y="289" width="236" height="30" fill="#fff"/>
+<text x="1490.0" y="314" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ระยะปลอดภัย (ล่อง)</text>
+<line x1="333" y1="775" x2="597" y2="775" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M333,775 l18,-7 v14 z" fill="#1f4e9c"/>
+<path d="M597,775 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="347.0" y="759" width="236" height="30" fill="#fff"/>
+<text x="465.0" y="784" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ระยะปลอดภัย (ขึ้น)</text>
+<line x1="0" y1="825" x2="597" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M597,825 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="228.5" y="809" width="140" height="30" fill="#fff"/>
+<text x="298.5" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ขึ้น)</text>
+<line x1="603" y1="825" x2="1717" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M603,825 l18,-7 v14 z" fill="#1f4e9c"/>
+<path d="M1717,825 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="1054.0" y="809" width="212" height="30" fill="#fff"/>
+<text x="1160.0" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ย่านสถานี (ขึ้น)</text>
+<line x1="1723" y1="825" x2="1920" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M1723,825 l18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="1751.5" y="809" width="140" height="30" fill="#fff"/>
+<text x="1821.5" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ขึ้น)</text>
+<line x1="103" y1="880" x2="1857" y2="880" stroke="#000" stroke-width="2.5"/>
+<path d="M103,880 l18,-7 v14 z" fill="#000"/>
+<path d="M1857,880 l-18,-7 v14 z" fill="#000"/>
+<rect x="922.0" y="864" width="116" height="30" fill="#fff"/>
+<text x="980.0" y="889" text-anchor="middle" font-size="24" font-weight="700" fill="#000" font-family="Sarabun, Loma, Tahoma, sans-serif">เขตสถานี</text>
+</g><g transform="translate(1920,0)">
+<text x="960.0" y="120" text-anchor="middle" font-size="64" font-weight="700" fill="#000" font-family="Sarabun, Loma, Tahoma, sans-serif">สถานีที่ 2</text>
+<text x="960.0" y="172" text-anchor="middle" font-size="34" font-weight="400" fill="#444" font-family="Sarabun, Loma, Tahoma, sans-serif">ผังทางเดี่ยว แบบมีเสาสัญญาณ</text>
+
+
+
+
+<line x1="0" y1="600" x2="1920" y2="600" stroke="#000" stroke-width="8"/>
+<path d="M616,600 l44,50 h600 l44,-50" fill="none" stroke="#000" stroke-width="6"/>
+<rect x="830" y="544" width="260" height="36" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<path d="M912,544 v-42 h96 v42" fill="#fff" stroke="#000" stroke-width="3.5"/><rect x="924" y="510" width="72" height="26" fill="none" stroke="#000" stroke-width="3"/><path d="M924,510 l72,26 M996,510 l-72,26" stroke="#000" stroke-width="2.5"/>
+<line x1="100" y1="628" x2="100" y2="652" stroke="#000" stroke-width="4"/><line x1="100" y1="640" x2="240" y2="640" stroke="#000" stroke-width="3.5"/>
+<polygon points="191,640 191,692 208,676 225,692 225,640" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="208" y="732" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเตือน</text>
+<line x1="330" y1="628" x2="330" y2="652" stroke="#000" stroke-width="4"/><line x1="330" y1="640" x2="470" y2="640" stroke="#000" stroke-width="3.5"/>
+<line x1="428" y1="640" x2="428" y2="662" stroke="#000" stroke-width="3.5"/><line x1="448" y1="640" x2="448" y2="662" stroke="#000" stroke-width="3.5"/><circle cx="438" cy="682" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="438" y="743" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเข้าเขตใน</text>
+<line x1="1720" y1="628" x2="1720" y2="652" stroke="#000" stroke-width="4"/><line x1="1720" y1="640" x2="1860" y2="640" stroke="#000" stroke-width="3.5"/>
+<line x1="1818" y1="640" x2="1818" y2="662" stroke="#000" stroke-width="3.5"/><line x1="1838" y1="640" x2="1838" y2="662" stroke="#000" stroke-width="3.5"/><circle cx="1828" cy="682" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1828" y="743" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณออก</text>
+<line x1="1860" y1="548" x2="1860" y2="572" stroke="#000" stroke-width="4"/><line x1="1860" y1="560" x2="1720" y2="560" stroke="#000" stroke-width="3.5"/>
+<polygon points="1735,560 1735,508 1752,524 1769,508 1769,560" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1752" y="492" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเตือน</text>
+<line x1="1620" y1="548" x2="1620" y2="572" stroke="#000" stroke-width="4"/><line x1="1620" y1="560" x2="1480" y2="560" stroke="#000" stroke-width="3.5"/>
+<line x1="1502" y1="560" x2="1502" y2="538" stroke="#000" stroke-width="3.5"/><line x1="1522" y1="560" x2="1522" y2="538" stroke="#000" stroke-width="3.5"/><circle cx="1512" cy="518" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1512" y="481" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเข้าเขตใน</text>
+<line x1="200" y1="548" x2="200" y2="572" stroke="#000" stroke-width="4"/><line x1="200" y1="560" x2="60" y2="560" stroke="#000" stroke-width="3.5"/>
+<line x1="82" y1="560" x2="82" y2="538" stroke="#000" stroke-width="3.5"/><line x1="102" y1="560" x2="102" y2="538" stroke="#000" stroke-width="3.5"/><circle cx="92" cy="518" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="92" y="481" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณออก</text>
+<line x1="600" y1="616" x2="600" y2="640" stroke="#000" stroke-width="3.5"/>
+<clipPath id="p1c488"><polygon points="502,621.5 598,621.5 598,634.5 502,634.5 488,628"/></clipPath><g clip-path="url(#p1c488)"><rect x="488" y="621.5" width="10" height="13"/><rect x="508" y="621.5" width="10" height="13"/><rect x="528" y="621.5" width="10" height="13"/><rect x="548" y="621.5" width="10" height="13"/><rect x="568" y="621.5" width="10" height="13"/><rect x="588" y="621.5" width="10" height="13"/></g><polygon points="502,621.5 598,621.5 598,634.5 502,634.5 488,628" fill="none" stroke="#000" stroke-width="3"/>
+<text x="530" y="582" text-anchor="middle" font-size="28" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">หลักเขตสับเปลี่ยน</text>
+<line x1="1360" y1="560" x2="1360" y2="584" stroke="#000" stroke-width="3.5"/>
+<clipPath id="p1c1362"><polygon points="1362,565.5 1458,565.5 1472,572 1458,578.5 1362,578.5"/></clipPath><g clip-path="url(#p1c1362)"><rect x="1362" y="565.5" width="10" height="13"/><rect x="1382" y="565.5" width="10" height="13"/><rect x="1402" y="565.5" width="10" height="13"/><rect x="1422" y="565.5" width="10" height="13"/><rect x="1442" y="565.5" width="10" height="13"/><rect x="1462" y="565.5" width="10" height="13"/></g><polygon points="1362,565.5 1458,565.5 1472,572 1458,578.5 1362,578.5" fill="none" stroke="#000" stroke-width="3"/>
+<text x="1346" y="582" text-anchor="end" font-size="28" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">หลักเขตสับเปลี่ยน</text>
+<line x1="100" y1="235" x2="100" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="200" y1="235" x2="200" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="330" y1="235" x2="330" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="600" y1="235" x2="600" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1360" y1="235" x2="1360" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1620" y1="235" x2="1620" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1720" y1="235" x2="1720" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1860" y1="235" x2="1860" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="0" y1="255" x2="197" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M197,255 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="28.5" y="239" width="140" height="30" fill="#fff"/>
+<text x="98.5" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ล่อง)</text>
+<line x1="203" y1="255" x2="1357" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M203,255 l18,-7 v14 z" fill="#b0322e"/>
+<path d="M1357,255 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="674.0" y="239" width="212" height="30" fill="#fff"/>
+<text x="780.0" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ย่านสถานี (ล่อง)</text>
+<line x1="1363" y1="255" x2="1920" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M1363,255 l18,-7 v14 z" fill="#b0322e"/>
+<rect x="1571.5" y="239" width="140" height="30" fill="#fff"/>
+<text x="1641.5" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ล่อง)</text>
+<line x1="1363" y1="305" x2="1617" y2="305" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M1363,305 l18,-7 v14 z" fill="#b0322e"/>
+<path d="M1617,305 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="1372.0" y="289" width="236" height="30" fill="#fff"/>
+<text x="1490.0" y="314" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ระยะปลอดภัย (ล่อง)</text>
+<line x1="333" y1="775" x2="597" y2="775" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M333,775 l18,-7 v14 z" fill="#1f4e9c"/>
+<path d="M597,775 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="347.0" y="759" width="236" height="30" fill="#fff"/>
+<text x="465.0" y="784" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ระยะปลอดภัย (ขึ้น)</text>
+<line x1="0" y1="825" x2="597" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M597,825 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="228.5" y="809" width="140" height="30" fill="#fff"/>
+<text x="298.5" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ขึ้น)</text>
+<line x1="603" y1="825" x2="1717" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M603,825 l18,-7 v14 z" fill="#1f4e9c"/>
+<path d="M1717,825 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="1054.0" y="809" width="212" height="30" fill="#fff"/>
+<text x="1160.0" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ย่านสถานี (ขึ้น)</text>
+<line x1="1723" y1="825" x2="1920" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M1723,825 l18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="1751.5" y="809" width="140" height="30" fill="#fff"/>
+<text x="1821.5" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (ขึ้น)</text>
+<line x1="103" y1="880" x2="1857" y2="880" stroke="#000" stroke-width="2.5"/>
+<path d="M103,880 l18,-7 v14 z" fill="#000"/>
+<path d="M1857,880 l-18,-7 v14 z" fill="#000"/>
+<rect x="922.0" y="864" width="116" height="30" fill="#fff"/>
+<text x="980.0" y="889" text-anchor="middle" font-size="24" font-weight="700" fill="#000" font-family="Sarabun, Loma, Tahoma, sans-serif">เขตสถานี</text>
+</g><g transform="translate(3840,0)">
+<text x="960.0" y="120" text-anchor="middle" font-size="64" font-weight="700" fill="#000" font-family="Sarabun, Loma, Tahoma, sans-serif">สถานีที่ 3</text>
+<text x="960.0" y="172" text-anchor="middle" font-size="34" font-weight="400" fill="#444" font-family="Sarabun, Loma, Tahoma, sans-serif">สถานีประเภท ก ทางเดี่ยว</text>
+
+
+
+
+<line x1="0" y1="600" x2="1920" y2="600" stroke="#000" stroke-width="8"/>
+<rect x="830" y="620" width="260" height="36" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<path d="M912,656 v42 h96 v-42" fill="#fff" stroke="#000" stroke-width="3.5"/><rect x="924" y="664" width="72" height="26" fill="none" stroke="#000" stroke-width="3"/><path d="M924,664 l72,26 M996,664 l-72,26" stroke="#000" stroke-width="2.5"/>
+<line x1="150" y1="628" x2="150" y2="652" stroke="#000" stroke-width="4"/><line x1="150" y1="640" x2="290" y2="640" stroke="#000" stroke-width="3.5"/>
+<line x1="248" y1="640" x2="248" y2="662" stroke="#000" stroke-width="3.5"/><line x1="268" y1="640" x2="268" y2="662" stroke="#000" stroke-width="3.5"/><circle cx="258" cy="682" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="258" y="743" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเข้าเขตใน</text>
+<line x1="1360" y1="628" x2="1360" y2="652" stroke="#000" stroke-width="4"/><line x1="1360" y1="640" x2="1500" y2="640" stroke="#000" stroke-width="3.5"/>
+<line x1="1458" y1="640" x2="1458" y2="662" stroke="#000" stroke-width="3.5"/><line x1="1478" y1="640" x2="1478" y2="662" stroke="#000" stroke-width="3.5"/><circle cx="1468" cy="682" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1468" y="743" text-anchor="middle" font-size="30" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณออก</text>
+<line x1="1790" y1="548" x2="1790" y2="572" stroke="#000" stroke-width="4"/><line x1="1790" y1="560" x2="1650" y2="560" stroke="#000" stroke-width="3.5"/>
+<line x1="1672" y1="560" x2="1672" y2="538" stroke="#000" stroke-width="3.5"/><line x1="1692" y1="560" x2="1692" y2="538" stroke="#000" stroke-width="3.5"/><circle cx="1682" cy="518" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="1682" y="481" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณเข้าเขตใน</text>
+<line x1="560" y1="548" x2="560" y2="572" stroke="#000" stroke-width="4"/><line x1="560" y1="560" x2="420" y2="560" stroke="#000" stroke-width="3.5"/>
+<line x1="442" y1="560" x2="442" y2="538" stroke="#000" stroke-width="3.5"/><line x1="462" y1="560" x2="462" y2="538" stroke="#000" stroke-width="3.5"/><circle cx="452" cy="518" r="21" fill="#fff" stroke="#000" stroke-width="3.5"/>
+<text x="452" y="481" text-anchor="middle" font-size="30" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">สัญญาณออก</text>
+<line x1="150" y1="235" x2="150" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="560" y1="235" x2="560" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1360" y1="235" x2="1360" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="1790" y1="235" x2="1790" y2="895" stroke="#666" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round"/>
+<line x1="0" y1="255" x2="557" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M557,255 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="136.5" y="239" width="284" height="30" fill="#fff"/>
+<text x="278.5" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (สำหรับขบวนรถล่อง)</text>
+<line x1="563" y1="255" x2="1920" y2="255" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M563,255 l18,-7 v14 z" fill="#b0322e"/>
+<rect x="1099.5" y="239" width="284" height="30" fill="#fff"/>
+<text x="1241.5" y="264" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (สำหรับขบวนรถล่อง)</text>
+<line x1="563" y1="305" x2="1787" y2="305" stroke="#b0322e" stroke-width="2.5"/>
+<path d="M563,305 l18,-7 v14 z" fill="#b0322e"/>
+<path d="M1787,305 l-18,-7 v14 z" fill="#b0322e"/>
+<rect x="985.0" y="289" width="380" height="30" fill="#fff"/>
+<text x="1175.0" y="314" text-anchor="middle" font-size="24" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ระยะปลอดภัย (สำหรับขบวนรถล่อง)</text>
+<line x1="153" y1="775" x2="1357" y2="775" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M153,775 l18,-7 v14 z" fill="#1f4e9c"/>
+<path d="M1357,775 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="565.0" y="759" width="380" height="30" fill="#fff"/>
+<text x="755.0" y="784" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ระยะปลอดภัย (สำหรับขบวนรถขึ้น)</text>
+<line x1="0" y1="825" x2="1357" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M1357,825 l-18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="536.5" y="809" width="284" height="30" fill="#fff"/>
+<text x="678.5" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (สำหรับขบวนรถขึ้น)</text>
+<line x1="1363" y1="825" x2="1920" y2="825" stroke="#1f4e9c" stroke-width="2.5"/>
+<path d="M1363,825 l18,-7 v14 z" fill="#1f4e9c"/>
+<rect x="1499.5" y="809" width="284" height="30" fill="#fff"/>
+<text x="1641.5" y="834" text-anchor="middle" font-size="24" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ตอน (สำหรับขบวนรถขึ้น)</text>
+<line x1="153" y1="880" x2="1787" y2="880" stroke="#000" stroke-width="2.5"/>
+<path d="M153,880 l18,-7 v14 z" fill="#000"/>
+<path d="M1787,880 l-18,-7 v14 z" fill="#000"/>
+<rect x="912.0" y="864" width="116" height="30" fill="#fff"/>
+<text x="970.0" y="889" text-anchor="middle" font-size="24" font-weight="700" fill="#000" font-family="Sarabun, Loma, Tahoma, sans-serif">เขตสถานี</text>
+</g><path d="M60,110 h90 v-18 l60,32 -60,32 v-18 h-90 z" fill="#1f4e9c"/><text x="230" y="138" font-size="42" font-weight="700" fill="#1f4e9c" font-family="Sarabun, Loma, Tahoma, sans-serif">ขึ้น</text><path d="M5700,110 h-90 v-18 l-60,32 60,32 v-18 h90 z" fill="#b0322e"/><text x="5530" y="138" text-anchor="end" font-size="42" font-weight="700" fill="#b0322e" font-family="Sarabun, Loma, Tahoma, sans-serif">ล่อง</text><g id="dseg"></g><g id="dsig"></g><g id="dtr"></g></svg></div>
+</div>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:10px;padding-bottom:40px}
+@media(min-width:1000px){.two{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
+.box{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+.box h2{font:700 18px Sarabun,sans-serif;margin:0 0 8px}
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.log li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:6px 4px;border-bottom:1px solid var(--rule);font-size:15px;color:var(--mute)}
+.log li b{font:600 15px "Chakra Petch",sans-serif;color:var(--ink)}
+.log li.done{color:var(--ink)}
+.log li.cur{background:rgba(242,182,50,0.25)}
+.log li button{all:unset;cursor:pointer}
+.bk{overflow-x:auto}
+.bk table{border-collapse:collapse;min-width:780px;width:100%;font-size:13px}
+.bk th{border:1px solid var(--rule);padding:4px;font-weight:600;text-align:center;line-height:1.25}
+.bk td{border:1px solid var(--rule);height:34px;text-align:center;font:17px Sriracha,cursive;color:var(--pen);transition:background .4s}
+.bk td.st{text-align:left;padding-left:6px;font-size:15px}
+.bk td.flash{background:rgba(242,182,50,0.45)}
+.bk tr.live td:first-child{box-shadow:inset 4px 0 0 var(--amber)}
+details{margin-top:12px;font-size:15px}
+details textarea{width:100%;min-height:110px;font:13px monospace;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink);padding:8px}
+details button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);cursor:pointer;margin-top:6px}
+#err{color:var(--dn)}
+</style>
+<div class="wrap two">
+  <section class="box"><h2>ลำดับเหตุการณ์</h2><ol class="log" id="log"></ol></section>
+  <section class="box"><h2>สมุดจดทางสะดวก สถานีอยุธยา</h2>
+    <div class="bk"><table>
+      <thead><tr><th rowspan="2">ขบวน</th><th colspan="6">ขบวนรถที่มาถึง</th><th colspan="6">ขบวนรถที่ออกไป</th></tr>
+      <tr><th>สถานีที่ถาม</th><th>ถาม</th><th>ตอบ</th><th>แผ่นตรา</th><th>ออก</th><th>ถึง</th><th>ถามสถานี</th><th>ถาม</th><th>ตอบ</th><th>แผ่นตรา</th><th>ออก</th><th>ถึง</th></tr></thead>
+      <tbody id="book"></tbody></table></div>
+    <details><summary>ใช้ข้อมูลจากสมุดของคุณ</summary>
+      <p>ในหน้าสมุดจดทางสะดวก กด “คัดลอกเป็น CSV” แล้ววางที่นี่ ระบบอ่านทิศทางจากชื่อสถานี บ้านโพ หรือ บ้านม้า</p>
+      <textarea id="csv" aria-label="วางข้อมูล CSV"></textarea><button id="load">ใช้ข้อมูลนี้</button> <span id="err"></span>
+    </details>
+  </section>
+</div>
+
+<script>
+{
+  let build2 = function() {
+    TR = ROWS.map((r) => {
+      const from = stIdx(r.inSt), to = stIdx(r.outSt);
+      const up = from === 0 || to === 2;
+      const legs = [];
+      if (r.inDep) legs.push({ o: from >= 0 ? from : up ? 0 : 2, d: 1, ask: T(r.inAsk), ans: T(r.inAns), dep: T(r.inDep), arr: T(r.inArr), tab: r.inTab, inb: true });
+      if (r.outDep) legs.push({ o: 1, d: to >= 0 ? to : up ? 2 : 0, ask: T(r.outAsk), ans: T(r.outAns), dep: T(r.outDep), arr: T(r.outArr), tab: r.outTab, inb: false });
+      return { no: r.train, up, legs, row: r, track: {} };
+    }).filter((x) => x.legs.length);
+    const dw = TR.map((tr) => {
+      const a = tr.legs.find((l) => l.inb), b = tr.legs.find((l) => !l.inb);
+      return { tr, s: a ? a.arr : b ? b.dep - 5 : 0, e: b ? b.dep : a ? a.arr + 5 : 0 };
+    });
+    dw.forEach((x) => {
+      x.tr.track[1] = "main";
+    });
+    dw.forEach((x) => dw.forEach((y) => {
+      if (x !== y && x.s < y.e && y.s < x.e) {
+        const L = x.e - x.s >= y.e - y.s ? x : y;
+        L.tr.track[1] = "loop";
+      }
+    }));
+    TR.forEach((tr) => {
+      tr.legs.forEach((l) => {
+        if (l.o !== 1) tr.track[l.o] = "main";
+        if (l.d !== 1) tr.track[l.d] = l.d === 2 ? "main" : "loop";
+      });
+    });
+    EV = [];
+    TR.forEach((tr) => tr.legs.forEach((l) => {
+      const O = ST[l.o].n, D2 = ST[l.d].n, n = tr.no;
+      const ask = l.inb ? `${O}\u0E16\u0E32\u0E21\u0E2D\u0E22\u0E38\u0E18\u0E22\u0E32\u0E27\u0E48\u0E32\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01\u0E2B\u0E23\u0E37\u0E2D \u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E02\u0E1A\u0E27\u0E19 ${n}` : `\u0E2D\u0E22\u0E38\u0E18\u0E22\u0E32\u0E16\u0E32\u0E21${D2}\u0E27\u0E48\u0E32\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01\u0E2B\u0E23\u0E37\u0E2D \u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E02\u0E1A\u0E27\u0E19 ${n}`;
+      const ans = l.inb ? `\u0E2D\u0E22\u0E38\u0E18\u0E22\u0E32\u0E15\u0E2D\u0E1A${O}\u0E27\u0E48\u0E32\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01\u0E41\u0E25\u0E49\u0E27 \u0E41\u0E1C\u0E48\u0E19\u0E15\u0E23\u0E32\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48 ${l.tab}` : `${D2}\u0E15\u0E2D\u0E1A\u0E2D\u0E22\u0E38\u0E18\u0E22\u0E32\u0E27\u0E48\u0E32\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01\u0E41\u0E25\u0E49\u0E27 \u0E41\u0E1C\u0E48\u0E19\u0E15\u0E23\u0E32\u0E40\u0E25\u0E02\u0E17\u0E35\u0E48 ${l.tab}`;
+      if (l.ask != null) EV.push({ st: l.o, t: l.ask, txt: ask, sub: `\u0E15\u0E2D\u0E19${O}\u2013${D2} \u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E32\u0E21\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01` });
+      if (l.ans != null) EV.push({ st: l.o, t: l.ans, txt: ans, sub: `\u0E15\u0E2D\u0E19${O}\u2013${D2} \u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E02\u0E1A\u0E27\u0E19 ${n}` });
+      EV.push({ st: l.o, t: l.dep, txt: `\u0E02\u0E1A\u0E27\u0E19 ${n} \u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01${O}`, sub: `\u0E02\u0E1A\u0E27\u0E19\u0E23\u0E16\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E15\u0E2D\u0E19${O}\u2013${D2}` });
+      EV.push({ st: l.d, t: l.arr, txt: `\u0E02\u0E1A\u0E27\u0E19 ${n} \u0E16\u0E36\u0E07${D2}` + (l.d === 1 && tr.track[1] === "loop" ? " \u0E40\u0E02\u0E49\u0E32\u0E17\u0E32\u0E07\u0E2B\u0E25\u0E35\u0E01" : ""), sub: `\u0E15\u0E2D\u0E19${O}\u2013${D2} \u0E27\u0E48\u0E32\u0E07 \u0E01\u0E25\u0E31\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E17\u0E32\u0E07\u0E1B\u0E34\u0E14` });
+    }));
+    EV.sort((a, b) => a.t - b.t);
+    const all = TR.flatMap((tr) => tr.legs.flatMap((l) => [l.ask, l.dep, l.arr].filter((v) => v != null)));
+    t0 = Math.min(...all) - 3;
+    t1 = Math.max(...all) + 5;
+    t = t0;
+    const sc = document.getElementById("scrub");
+    sc.min = t0;
+    sc.max = t1;
+    sc.value = t0;
+    drawStatic2();
+    renderLog2();
+    renderBook2();
+    update2();
+  }, pos2 = function(tr) {
+    const L = tr.legs, first = L[0], last2 = L[L.length - 1];
+    const pre = first.o === 2 ? 0 : 6, post = last2.d === 2 ? 0 : 5;
+    if (t < first.dep - pre || t > last2.arr + post) return null;
+    let x, stAt = null;
+    if (t < first.dep) {
+      x = ST[first.o].x;
+      stAt = first.o;
+    } else {
+      x = ST[last2.d].x;
+      stAt = last2.d;
+      for (let i = 0; i < L.length; i++) {
+        const l = L[i];
+        if (t < l.dep) {
+          x = ST[l.o].x;
+          stAt = l.o;
+          break;
+        }
+        if (t < l.arr) {
+          x = ST[l.o].x + (ST[l.d].x - ST[l.o].x) * ease((t - l.dep) / (l.arr - l.dep));
+          stAt = null;
+          break;
+        }
+      }
+    }
+    let y = TY;
+    for (let s = 0; s < 3; s++) {
+      const dx2 = Math.abs(x - ST[s].x), ly = s === 1 ? 2 * TY - LOOPY : LOOPY;
+      if (dx2 < TW && tr.track[s] === "loop") {
+        y = dx2 <= LW ? ly : ly + (TY - ly) * (dx2 - LW) / (TW - LW);
+      }
+    }
+    const fade = pre && t < first.dep - 5 ? t - (first.dep - 6) : post && t > last2.arr + 4 ? last2.arr + 5 - t : 1;
+    return { x, y, op: Math.max(0, Math.min(1, fade)) };
+  }, segState2 = function(a, b) {
+    let st = { k: "closed", txt: "\u0E17\u0E32\u0E07\u0E1B\u0E34\u0E14" };
+    TR.forEach((tr) => tr.legs.forEach((l) => {
+      if (Math.min(l.o, l.d) !== a || Math.max(l.o, l.d) !== b) return;
+      if (l.ask != null && t >= l.ask && t < l.ans) st = { k: "ask", txt: `\u0E16\u0E32\u0E21\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01 \u0E02\u0E1A\u0E27\u0E19 ${tr.no}` };
+      if (l.ans != null && t >= l.ans && t < l.dep) st = { k: "clear", txt: `\u0E17\u0E32\u0E07\u0E2A\u0E30\u0E14\u0E27\u0E01 \u0E02\u0E1A\u0E27\u0E19 ${tr.no} \u0E41\u0E1C\u0E48\u0E19\u0E15\u0E23\u0E32 ${l.tab}` };
+      if (t >= l.dep && t < l.arr) st = { k: "occ", txt: `\u0E02\u0E1A\u0E27\u0E19 ${tr.no} \u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E15\u0E2D\u0E19` };
+    }));
+    return st;
+  }, drawStatic2 = function() {
+    let s = `<defs><filter id="glow"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+    s += `<g id="seg"></g>`;
+    s += `<line x1="20" y1="${TY}" x2="1180" y2="${TY}" stroke="#dfe9e2" stroke-width="6" stroke-linecap="round"/>`;
+    ST.forEach((st, i) => {
+      const x = st.x;
+      const ly = i === 1 ? 2 * TY - LOOPY : LOOPY, py = i === 1 ? TY - 38 : TY + 16;
+      if (i !== 2) s += `<path d="M${x - TW},${TY} L${x - LW},${ly} H${x + LW} L${x + TW},${TY}" fill="none" stroke="#dfe9e2" stroke-width="5"/>`;
+      s += `<rect x="${x - 62}" y="${py}" width="124" height="22" rx="3" fill="#2c6146" stroke="#9fc3ad" stroke-width="2"/>`;
+    });
+    s += `<text x="24" y="${TY + 100}" fill="#9fc7ff" font-size="18" font-family="Sarabun,sans-serif">\u0E02\u0E36\u0E49\u0E19 \u2192</text><text x="1176" y="${TY + 100}" text-anchor="end" fill="#ffb3ad" font-size="18" font-family="Sarabun,sans-serif">\u2190 \u0E25\u0E48\u0E2D\u0E07</text>`;
+    s += `<g id="sig"></g><g id="trains"></g>`;
+    svg.innerHTML = s;
+  }, update2 = function() {
+    document.getElementById("clock").textContent = fmt(t);
+    document.getElementById("scrub").value = t;
+    let g = "";
+    [[0, 1], [1, 2]].forEach(([a, b]) => {
+      const s = segState2(a, b), x1 = ST[a].x + TW + 30, x2 = ST[b].x - TW - 30, on = s.k !== "closed";
+      g += `<rect x="${x1}" y="${TY - 5}" width="${x2 - x1}" height="10" rx="5" fill="${COL[s.k]}" ${on ? 'filter="url(#glow)"' : ""} opacity="${on ? 0.9 : 0}"/>`;
+      g += `<rect x="${x1}" y="${TY - 4}" width="${x2 - x1}" height="8" rx="4" fill="${COL[s.k]}"/>`;
+      g += `<text x="${(x1 + x2) / 2}" y="70" text-anchor="middle" fill="#cfe3d6" font-size="16" font-family="Sarabun,sans-serif">\u0E15\u0E2D\u0E19\u0E17\u0E35\u0E48 ${a + 1}</text>`;
+      g += `<rect x="${(x1 + x2) / 2 - 150}" y="82" width="300" height="34" rx="17" fill="${COL[s.k]}" opacity="${on ? 1 : 0.55}"/><text x="${(x1 + x2) / 2}" y="105" text-anchor="middle" fill="${s.k === "ask" ? "#2a1d00" : "#fff"}" font-size="17" font-weight="700" font-family="Sarabun,sans-serif">${s.txt}</text>`;
+      if (s.k === "ask") {
+        g += `<path d="M${ST[a].x},${TY - 60} Q${(ST[a].x + ST[b].x) / 2},${TY - 120} ${ST[b].x},${TY - 60}" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="8 8"><animate attributeName="stroke-dashoffset" from="0" to="-32" dur="0.8s" repeatCount="indefinite"/></path>`;
+      }
+    });
+    svg.querySelector("#seg").innerHTML = g;
+    let sg = "";
+    TR.forEach((tr) => tr.legs.forEach((l) => {
+      const dirR = l.d > l.o, x = ST[l.o].x + (dirR ? TW + 18 : -TW - 18), y = dirR ? TY + 34 : TY - 34;
+      const green = l.ans != null && t >= l.ans && t < l.dep + 0.4;
+      if (green) sg += `<circle cx="${x}" cy="${y}" r="9" fill="#36c46a" filter="url(#glow)"/><circle cx="${x}" cy="${y}" r="7" fill="#7dffa8"/>`;
+    }));
+    ST.forEach((st, i) => {
+      [[st.x + TW + 18, TY + 34], [st.x - TW - 18, TY - 34]].forEach(([x, y]) => {
+        sg = `<circle cx="${x}" cy="${y}" r="8" fill="#5a1a18" stroke="#000" stroke-width="2"/>` + sg;
+      });
+    });
+    svg.querySelector("#sig").innerHTML = sg;
+    let tg = "";
+    TR.forEach((tr) => {
+      const p = pos2(tr);
+      if (!p) return;
+      const c = tr.up ? "#2f6fd6" : "#d23a35", w = 86, h = 22, x = p.x - w / 2, y = p.y - h / 2;
+      const nose = tr.up ? `M${x + w - 18},${y} L${x + w},${y + h / 2} L${x + w - 18},${y + h} Z` : `M${x + 18},${y} L${x},${y + h / 2} L${x + 18},${y + h} Z`;
+      tg += `<g opacity="${p.op.toFixed(2)}"><rect x="${x + (tr.up ? 0 : 18)}" y="${y}" width="${w - 18}" height="${h}" rx="4" fill="${c}" stroke="#000" stroke-width="1.5"/><path d="${nose}" fill="#ffd23f" stroke="#000" stroke-width="1.5"/><text x="${p.x + (tr.up ? -8 : 8)}" y="${y + h / 2 + 6}" text-anchor="middle" fill="#fff" font-size="16" font-weight="700" font-family="Sarabun,sans-serif">${tr.no}</text></g>`;
+    });
+    svg.querySelector("#trains").innerHTML = tg;
+    let last2 = -1;
+    EV.forEach((e, i) => {
+      if (e.t <= t + 1e-6) last2 = i;
+    });
+    const now = document.getElementById("now");
+    if (last2 >= 0) {
+      const e = EV[last2];
+      const txt = `${fmtd(e.t)} \u0E19. ${e.txt}`;
+      if (now.dataset.k != String(last2)) {
+        now.dataset.k = last2;
+        now.innerHTML = `${esc(txt)}<small>${esc(e.sub)}</small>`;
+      }
+    } else if (now.dataset.k !== "-1") {
+      now.dataset.k = "-1";
+      now.textContent = "\u0E01\u0E14\u0E40\u0E25\u0E48\u0E19\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E40\u0E23\u0E34\u0E48\u0E21";
+    }
+    document.querySelectorAll("#log li").forEach((li, i) => {
+      li.classList.toggle("done", i <= last2);
+      li.classList.toggle("cur", i === last2);
+    });
+    if (last2 !== lastShown) {
+      lastShown = last2;
+      const cur = document.querySelector("#log li.cur");
+      if (cur && playing) {
+        const box = document.getElementById("log");
+        box.scrollTop = cur.offsetTop - box.offsetTop - 120;
+      }
+    }
+    document.querySelectorAll("#book td[data-t]").forEach((td) => {
+      const show = t >= +td.dataset.t;
+      const v = show ? td.dataset.v : "";
+      if (td.textContent !== v) {
+        td.textContent = v;
+        if (show) {
+          td.classList.add("flash");
+          setTimeout(() => td.classList.remove("flash"), 900);
+        }
+      }
+    });
+    document.querySelectorAll("#book tr").forEach((tr) => {
+      const a = +tr.dataset.a, b = +tr.dataset.b;
+      tr.classList.toggle("live", t >= a && t <= b);
+    });
+    if (typeof dupdate2 === "function" && document.getElementById("dseg")) dupdate2();
+  }, renderLog2 = function() {
+    document.getElementById("log").innerHTML = EV.map((e, i) => `<li><b>${fmtd(e.t)}</b><button data-i="${i}">${esc(e.txt)}</button></li>`).join("");
+  }, renderBook2 = function() {
+    const cell = (v, tm, cls = "") => `<td class="${cls}" data-t="${tm != null ? tm : 9999}" data-v="${esc(v || "")}"></td>`;
+    document.getElementById("book").innerHTML = TR.map((tr) => {
+      var _a, _b, _c, _d, _e;
+      const r = tr.row, a = T(r.inAsk), z = (_a = T(r.outArr)) != null ? _a : T(r.inArr);
+      const tm = (k) => T(r[k]);
+      return `<tr data-a="${a != null ? a : 0}" data-b="${z != null ? z : 0}"><td style="font-weight:700">${esc(r.train)}</td>` + cell(r.inSt, tm("inAsk"), "st") + cell(fmtd((_b = tm("inAsk")) != null ? _b : 0), tm("inAsk")) + cell(fmtd((_c = tm("inAns")) != null ? _c : 0), tm("inAns")) + cell(r.inTab, tm("inAns")) + cell(fmtd((_d = tm("inDep")) != null ? _d : 0), tm("inDep")) + cell(fmtd((_e = tm("inArr")) != null ? _e : 0), tm("inArr")) + (r.outDep ? cell(r.outSt, tm("outAsk"), "st") + cell(fmtd(tm("outAsk")), tm("outAsk")) + cell(fmtd(tm("outAns")), tm("outAns")) + cell(r.outTab, tm("outAns")) + cell(fmtd(tm("outDep")), tm("outDep")) + cell(fmtd(tm("outArr")), tm("outArr")) : '<td colspan="6"></td>') + `</tr>`;
+    }).join("");
+  }, frame2 = function(ts) {
+    if (!playing) return;
+    if (last != null) {
+      t += (ts - last) / 1e3 * speed;
+      if (t >= t1) {
+        t = t1;
+        setPlay2(false);
+      }
+    }
+    last = ts;
+    update2();
+    if (playing) requestAnimationFrame(frame2);
+  }, setPlay2 = function(p) {
+    playing = p;
+    document.getElementById("play").textContent = p ? "\u0E2B\u0E22\u0E38\u0E14" : t >= t1 ? "\u0E40\u0E25\u0E48\u0E19\u0E43\u0E2B\u0E21\u0E48" : "\u0E40\u0E25\u0E48\u0E19";
+    last = null;
+    if (p) requestAnimationFrame(frame2);
+  }, dpos2 = function(tr) {
+    const L = tr.legs, first = L[0], last2 = L[L.length - 1];
+    const pre = first.o === 2 ? 0 : 6, post = last2.d === 2 ? 0 : 5;
+    if (t < first.dep - pre || t > last2.arr + post) return null;
+    let x;
+    if (t < first.dep) x = dx(first.o);
+    else {
+      x = dx(last2.d);
+      for (const l of L) {
+        if (t < l.dep) {
+          x = dx(l.o);
+          break;
+        }
+        if (t < l.arr) {
+          x = dx(l.o) + (dx(l.d) - dx(l.o)) * ease((t - l.dep) / (l.arr - l.dep));
+          break;
+        }
+      }
+    }
+    let y = D.TY;
+    for (let s = 0; s < 3; s++) {
+      const d = Math.abs(x - dx(s)), ly = s === 1 ? D.TY + 50 : D.TY - 50;
+      if (s !== 2 && d < D.TW && tr.track[s] === "loop") y = d <= D.LW ? ly : ly + (D.TY - ly) * (d - D.LW) / (D.TW - D.LW);
+    }
+    const fade = pre && t < first.dep - 5 ? t - (first.dep - 6) : post && t > last2.arr + 4 ? last2.arr + 5 - t : 1;
+    return { x, y, op: Math.max(0, Math.min(1, fade)) };
+  }, dtrain2 = function(cx, y, up, no, col, op) {
+    const Lc = 100, cw = 80, g = 6, n = 3, tot = Lc + n * (cw + g);
+    y = y;
+    let x = cx - tot / 2, o = "";
+    const car = (x0) => `<rect x="${x0}" y="${y - 15}" width="${cw}" height="30" rx="4" fill="${col}" stroke="#000" stroke-width="2"/>` + [12, 34, 56].map((k) => `<rect x="${x0 + k}" y="${y - 9}" width="13" height="10" fill="#fff"/>`).join("");
+    const loco = (x0) => {
+      const pts = up ? `${x0},${y - 15} ${x0 + Lc - 26},${y - 15} ${x0 + Lc},${y + 3} ${x0 + Lc},${y + 15} ${x0},${y + 15}` : `${x0 + Lc},${y - 15} ${x0 + 26},${y - 15} ${x0},${y + 3} ${x0},${y + 15} ${x0 + Lc},${y + 15}`;
+      return `<polygon points="${pts}" fill="#ffd23f" stroke="#000" stroke-width="2"/><text x="${x0 + Lc / 2 + (up ? -6 : 6)}" y="${y + 8}" text-anchor="middle" font-size="19" font-weight="700" font-family="Sarabun,sans-serif">\u0E02\u0E1A\u0E27\u0E19 ${no}</text>`;
+    };
+    if (up) {
+      for (let k = 0; k < n; k++) {
+        o += car(x);
+        x += cw + g;
+      }
+      o += loco(x);
+    } else {
+      o += loco(x);
+      x += Lc + g;
+      for (let k = 0; k < n; k++) {
+        o += car(x);
+        x += cw + g;
+      }
+    }
+    return `<g opacity="${op.toFixed(2)}">${o}</g>`;
+  }, dupdate2 = function() {
+    let seg = "", sig = "", trs = "";
+    const endIn = (st, up) => D.type[st] === "\u0E01" ? sp(st, up ? "upStart" : "downStart") : sp(st, up ? "shuntL" : "shuntR");
+    TR.forEach((tr) => tr.legs.forEach((l) => {
+      let k = null;
+      if (l.ask != null && t >= l.ask && t < l.ans) k = "ask";
+      else if (l.ans != null && t >= l.ans && t < l.dep) k = "clear";
+      else if (t >= l.dep && t < l.arr) k = "occ";
+      if (!k) return;
+      const up = l.d > l.o, a = sp(l.o, up ? "upStart" : "downStart"), b = endIn(l.d, up);
+      seg += `<rect x="${Math.min(a, b)}" y="${D.TY - 15}" width="${Math.abs(b - a)}" height="30" rx="15" fill="${COL[k]}" opacity=".55"/>`;
+    }));
+    const heads = [];
+    [0, 1, 2].forEach((i) => {
+      ["upHome", "upStart"].forEach((k) => heads.push({ i, k, x: sp(i, k) + 108, y: D.TY + 82 }));
+      ["downHome", "downStart"].forEach((k) => heads.push({ i, k, x: sp(i, k) - 108, y: D.TY - 82 }));
+    });
+    const green = /* @__PURE__ */ new Set();
+    TR.forEach((tr) => {
+      const p = dpos2(tr);
+      tr.legs.forEach((l) => {
+        const up = l.d > l.o;
+        const sx = sp(l.o, up ? "upStart" : "downStart"), hx = sp(l.d, up ? "upHome" : "downHome");
+        const before = (v) => p && (up ? p.x + 193 < v : p.x - 193 > v);
+        if (l.ans != null && t >= l.ans && t < l.arr && (t < l.dep || before(sx))) green.add(l.o + (up ? "upStart" : "downStart"));
+        if (t >= l.dep && t < l.arr && before(hx)) green.add(l.d + (up ? "upHome" : "downHome"));
+      });
+    });
+    heads.forEach((h) => {
+      const g = green.has(h.i + h.k);
+      sig += `<circle cx="${h.x}" cy="${h.y}" r="18" fill="${g ? "#22b455" : "#d8322c"}" stroke="#000" stroke-width="2.5"/>`;
+    });
+    TR.forEach((tr) => {
+      const p = dpos2(tr);
+      if (p) trs += dtrain2(p.x, p.y, tr.up, tr.no, tr.up ? "#2f6fd6" : "#d23a35", p.op);
+    });
+    document.getElementById("dseg").innerHTML = seg;
+    document.getElementById("dsig").innerHTML = sig;
+    document.getElementById("dtr").innerHTML = trs;
+    if (document.getElementById("follow").checked) {
+      let fx = null;
+      const moving = TR.map((tr) => ({ tr, l: tr.legs.find((l) => t >= l.dep && t < l.arr) })).filter((m) => m.l);
+      if (moving.length) {
+        fx = moving.reduce((a, m) => a + dpos2(m.tr).x, 0) / moving.length;
+      } else {
+        const e = [...EV].reverse().find((e2) => e2.t <= t);
+        if (e && e.st != null) fx = dx(e.st);
+      }
+      if (fx != null) scrollDet2(fx, false);
+    }
+  }, scrollDet2 = function(x, jump) {
+    const sc = dmap.clientWidth / 5760;
+    const target = x * sc - det.clientWidth / 2;
+    if (jump) det.scrollLeft = target;
+    else det.scrollLeft += (target - det.scrollLeft) * 0.12;
+  }, setZoom2 = function(i, fit) {
+    const c = det.scrollLeft + det.clientWidth / 2, f = c / (dmap.clientWidth || 1);
+    det.classList.toggle("fit", !!fit);
+    if (fit) dmap.style.height = "auto";
+    if (!fit) {
+      zi = Math.max(0, Math.min(ZH.length - 1, i));
+      dmap.style.height = ZH[zi] + "px";
+    }
+    det.scrollLeft = f * dmap.clientWidth - det.clientWidth / 2;
+    document.getElementById("zin").disabled = !fit && zi === ZH.length - 1;
+    document.getElementById("zout").disabled = fit;
+  };
+  var build = build2, pos = pos2, segState = segState2, drawStatic = drawStatic2, update = update2, renderLog = renderLog2, renderBook = renderBook2, frame = frame2, setPlay = setPlay2, dpos = dpos2, dtrain = dtrain2, dupdate = dupdate2, scrollDet = scrollDet2, setZoom = setZoom2;
+  const ST = [{ n: "\u0E1A\u0E49\u0E32\u0E19\u0E42\u0E1E", x: 150 }, { n: "\u0E2D\u0E22\u0E38\u0E18\u0E22\u0E32", x: 600 }, { n: "\u0E1A\u0E49\u0E32\u0E19\u0E21\u0E49\u0E32", x: 1050 }];
+  const TY = 210, LOOPY = 170, LW = 72, TW = 104;
+  const T = (s) => {
+    if (!s) return null;
+    const [h, m] = String(s).replace(".", ":").split(":").map(Number);
+    return h * 60 + m;
+  };
+  const fmt = (m) => {
+    const h = Math.floor(m / 60), mm = Math.floor(m % 60);
+    return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+  };
+  const fmtd = (m) => {
+    const h = Math.floor(m / 60), mm = Math.round(m % 60);
+    return h + "." + String(mm).padStart(2, "0");
+  };
+  let ROWS = [
+    { train: "10", inSt: "บ้านม้า", inAsk: "7:15", inAns: "7:16", inTab: "1/1", inDep: "7:17", inArr: "7:23", outSt: "บ้านโพ", outAsk: "7:25", outAns: "7:26", outTab: "2/16", outDep: "7:28", outArr: "7:38" },
+    { train: "12", inSt: "บ้านม้า", inAsk: "7:38", inAns: "7:39", inTab: "3/15", inDep: "7:40", inArr: "7:45", outSt: "บ้านโพ", outAsk: "8:12", outAns: "8:13", outTab: "7/17", outDep: "8:14", outArr: "8:24" },
+    { train: "9", inSt: "บ้านโพ", inAsk: "7:40", inAns: "7:41", inTab: "4/3", inDep: "7:42", inArr: "7:52", outSt: "บ้านม้า", outAsk: "7:52", outAns: "7:53", outTab: "5/11", outDep: "7:54", outArr: "8:00" },
+    { train: "7", inSt: "บ้านโพ", inAsk: "7:56", inAns: "7:57", inTab: "6/12", inDep: "7:58", inArr: "8:08", outSt: "บ้านม้า", outAsk: "8:09", outAns: "8:10", outTab: "8/9", outDep: "8:11", outArr: "8:17" },
+    { train: "8", inSt: "บ้านม้า", inAsk: "8:33", inAns: "8:34", inTab: "9/2", inDep: "8:35", inArr: "8:41", outSt: "บ้านโพ", outAsk: "8:42", outAns: "8:43", outTab: "10/6", outDep: "8:44", outArr: "8:54" }
+  ];
+  let TR = [], EV = [], SEG = [], t0 = 0, t1 = 0, t = 0;
+  const stIdx = (name) => {
+    name = String(name || "");
+    if (name.includes("\u0E42\u0E1E")) return 0;
+    if (name.includes("\u0E21\u0E49\u0E32")) return 2;
+    if (name.includes("\u0E2D\u0E22\u0E38\u0E18")) return 1;
+    return -1;
+  };
+  const ease = (u) => u < 0 ? 0 : u > 1 ? 1 : u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+  const svg = document.getElementById("map");
+  let dyn;
+  const COL = { closed: "#5d7a68", ask: "#f2b632", clear: "#36c46a", occ: "#e2453f" };
+  let lastShown = -2;
+  const esc = (v) => String(v != null ? v : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let playing = false, speed = 1, last = null;
+  document.getElementById("play").onclick = () => {
+    if (!playing && t >= t1) t = t0;
+    setPlay2(!playing);
+  };
+  document.getElementById("speed").onchange = (e) => speed = +e.target.value;
+  document.getElementById("scrub").oninput = (e) => {
+    t = +e.target.value;
+    update2();
+  };
+  document.getElementById("next").onclick = () => {
+    const e = EV.find((e2) => e2.t > t + 0.01);
+    if (e) {
+      t = e.t;
+      update2();
+    }
+  };
+  document.getElementById("prev").onclick = () => {
+    const p = [...EV].reverse().find((e) => e.t < t - 0.01);
+    t = p ? p.t : t0;
+    update2();
+  };
+  document.getElementById("log").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (b) {
+      t = EV[+b.dataset.i].t;
+      update2();
+    }
+  };
+  document.getElementById("load").onclick = () => {
+    const err = document.getElementById("err");
+    err.textContent = "";
+    try {
+      const lines = document.getElementById("csv").value.trim().split(/\r?\n/);
+      const parse = (l) => {
+        const out = [];
+        let cur = "", q = false;
+        for (let i = 0; i < l.length; i++) {
+          const c = l[i];
+          if (q) {
+            if (c === '"' && l[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (c === '"') q = false;
+            else cur += c;
+          } else if (c === '"') q = true;
+          else if (c === ",") {
+            out.push(cur);
+            cur = "";
+          } else cur += c;
+        }
+        out.push(cur);
+        return out;
+      };
+      const rows = lines.slice(1).map(parse).filter((a) => a[1]).map((a) => ({ train: a[1], inSt: a[2], inAsk: a[3], inAns: a[4], inTab: a[5], inDep: a[6], inArr: a[7], outSt: a[8], outAsk: a[9], outAns: a[10], outTab: a[11], outDep: a[12], outArr: a[13] }));
+      if (!rows.length) throw 0;
+      ROWS = rows;
+      setPlay2(false);
+      lastShown = -2;
+      document.getElementById("now").dataset.k = "";
+      build2();
+      err.textContent = "\u0E42\u0E2B\u0E25\u0E14\u0E41\u0E25\u0E49\u0E27 " + rows.length + " \u0E02\u0E1A\u0E27\u0E19";
+    } catch (e) {
+      err.textContent = "\u0E2D\u0E48\u0E32\u0E19\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u0E43\u0E2B\u0E49\u0E27\u0E32\u0E07\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E17\u0E35\u0E48\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E1B\u0E38\u0E48\u0E21 \u201C\u0E04\u0E31\u0E14\u0E25\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19 CSV\u201D \u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 \u0E23\u0E27\u0E21\u0E1A\u0E23\u0E23\u0E17\u0E31\u0E14\u0E2B\u0E31\u0E27\u0E15\u0E32\u0E23\u0E32\u0E07";
+    }
+  };
+  const D = {
+    off: [0, 1920, 3840],
+    C: 960,
+    TY: 600,
+    LW: 300,
+    TW: 344,
+    KB: { upDist: 100, downStart: 200, upHome: 330, shuntL: 600, shuntR: 1360, downHome: 1620, upStart: 1720, downDist: 1860 },
+    KA: { upHome: 150, downStart: 560, upStart: 1360, downHome: 1790 },
+    type: ["\u0E02", "\u0E02", "\u0E01"]
+  };
+  const sp = (i, k) => D.off[i] + (D.type[i] === "\u0E01" ? D.KA : D.KB)[k];
+  const dx = (i) => D.off[i] + D.C;
+  const det = document.getElementById("det"), dmap = document.getElementById("dmap");
+  const ZH = [170, 240, 330, 440, 580, 760];
+  let zi = 3;
+  document.getElementById("zin").onclick = () => setZoom2(det.classList.contains("fit") ? 0 : zi + 1, false);
+  document.getElementById("zout").onclick = () => zi === 0 ? setZoom2(0, true) : setZoom2(zi - 1, false);
+  document.getElementById("zfit").onclick = () => setZoom2(zi, true);
+  dmap.style.height = ZH[zi] + "px";
+  document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
+    document.getElementById("follow").checked = false;
+    scrollDet2(dx(+b.dataset.go), true);
+  });
+  det.addEventListener("pointerdown", () => {
+    document.getElementById("follow").checked = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if (e.key === " ") {
+      e.preventDefault();
+      document.getElementById("play").click();
+    }
+    if (e.key === "ArrowRight") document.getElementById("next").click();
+    if (e.key === "ArrowLeft") document.getElementById("prev").click();
+  });
+  build2();
+}
+</script>
+</body>
+</html>
